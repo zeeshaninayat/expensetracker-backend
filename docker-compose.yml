@@ -1,0 +1,27 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_DATABASE: expensetracker
+      MYSQL_ROOT_PASSWORD: root
+    # No ports mapping to avoid conflicts with host MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  app:
+    build: .
+    image: expensetracker:1.0
+    container_name: expensetracker-server
+    ports:
+      - "8080:8080"  # Only app is exposed to host
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/expensetracker?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+
+volumes:
+  mysql_data:

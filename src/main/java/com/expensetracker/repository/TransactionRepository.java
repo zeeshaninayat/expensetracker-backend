@@ -14,10 +14,20 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     List<Transaction> findByUserUserId(Long userId);
 
+    List<Transaction> findByAccountAccountId(Long accountId);
+
+    List<Transaction> findByUserUserIdAndAccountAccountId(Long userId, Long accountId);
+
     @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.user.userId = :userId AND t.type = 'expense'")
     BigDecimal getTotalExpensesByUserId(@Param("userId") Long userId);
 
     @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.user.userId = :userId AND t.type = 'income'")
     BigDecimal getTotalIncomeByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.account.accountId = :accountId AND t.type = 'expense'")
+    BigDecimal getTotalExpensesByAccountId(@Param("accountId") Long accountId);
+
+    @Query("SELECT SUM(t.amount) FROM Transaction t WHERE t.account.accountId = :accountId AND t.type = 'income'")
+    BigDecimal getTotalIncomeByAccountId(@Param("accountId") Long accountId);
 }
 

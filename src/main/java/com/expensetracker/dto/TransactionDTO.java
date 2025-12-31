@@ -1,6 +1,7 @@
 package com.expensetracker.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class TransactionDTO {
@@ -11,19 +12,24 @@ public class TransactionDTO {
     private String category;
     private LocalDateTime createdAt;
     private Long userId;
+    private LocalDate transactionDate;
+    private Long accountId;
 
     public TransactionDTO() {
     }
 
     public TransactionDTO(Long transactionId, String transactionName, BigDecimal amount, 
-                         String type, String category, LocalDateTime createdAt, Long userId) {
+                         String type, String category, LocalDateTime createdAt, Long userId, 
+                         LocalDate transactionDate, Long accountId) {
         this.transactionId = transactionId;
         this.transactionName = transactionName;
         this.amount = amount;
         this.type = type;
         this.category = category;
         this.createdAt = createdAt;
+        this.transactionDate = transactionDate;
         this.userId = userId;
+        this.accountId = accountId;
     }
 
     // Getters and Setters
@@ -82,5 +88,23 @@ public class TransactionDTO {
     public void setUserId(Long userId) {
         this.userId = userId;
     }
+
+    public LocalDate getTransactionDate() {
+        return transactionDate;
+    }
+
+    public void setTransactionDate(LocalDate transactionDate) {
+        this.transactionDate = transactionDate;
+    }
+
+    public Long getAccountId() {
+        return accountId;
+    }
+
+    public void setAccountId(Long accountId) {
+        this.accountId = accountId;
+    }
 }
+
+
 

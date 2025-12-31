@@ -3,7 +3,9 @@ package com.expensetracker.controller;
 import com.expensetracker.dto.AuthResponse;
 import com.expensetracker.entity.User;
 import com.expensetracker.repository.UserRepository;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import com.expensetracker.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -13,13 +15,14 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final UserRepository userRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+    @Autowired
+    private UserRepository userRepository;
 
-    public AuthController(UserRepository userRepository) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
-    }
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     @PostMapping("/login")
     public AuthResponse authenticate(@RequestBody User loginRequest) {
@@ -32,6 +35,8 @@ public class AuthController {
             return new AuthResponse(
                     false,
                     loginRequest.getUserName(),
+                    null,
+                    null,
                     "User not found"
             );
         }
@@ -43,6 +48,8 @@ public class AuthController {
             return new AuthResponse(
                     false,
                     user.getUserName(),
+                    null,
+                    null,
                     "User is not active"
             );
         }
@@ -55,14 +62,21 @@ public class AuthController {
             return new AuthResponse(
                     false,
                     user.getUserName(),
+                    null,
+                    null,
                     "Password authentication failed"
             );
         }
+
+        // Generate JWT token
+        String token = jwtUtil.generateToken(user.getUserName(), user.getUserId());
 
         // Success
         return new AuthResponse(
                 true,
                 user.getUserName(),
+                token,
+                user.getUserId(),
                 null
         );
     }

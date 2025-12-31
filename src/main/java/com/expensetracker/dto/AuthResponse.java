@@ -4,7 +4,20 @@ public class AuthResponse {
 
     private boolean success;
     private String userName;
+    private String token;
+    private Long userId;
     private String errorMessage;
+
+    public AuthResponse() {
+    }
+
+    public AuthResponse(boolean success, String userName, String token, Long userId, String errorMessage) {
+        this.success = success;
+        this.userName = userName;
+        this.token = token;
+        this.userId = userId;
+        this.errorMessage = errorMessage;
+    }
 
     public boolean isSuccess() {
         return success;
@@ -22,6 +35,22 @@ public class AuthResponse {
         this.userName = userName;
     }
 
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
     public String getErrorMessage() {
         return errorMessage;
     }
@@ -29,11 +58,4 @@ public class AuthResponse {
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
     }
-
-    public AuthResponse(boolean success, String userName, String errorMessage) {
-        this.success = success;
-        this.userName = userName;
-        this.errorMessage = errorMessage;
-    }
-
 }

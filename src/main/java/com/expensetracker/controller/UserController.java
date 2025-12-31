@@ -3,6 +3,7 @@ package com.expensetracker.controller;
 import com.expensetracker.dto.UserDTO;
 import com.expensetracker.entity.User;
 import com.expensetracker.repository.UserRepository;
+import org.springframework.cglib.core.Local;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,11 +35,28 @@ public class UserController {
                         user.getUserName(),
                         user.getCreateDate(),
                         user.getActive(),
-                        user.getEmail(),
-                        user.getFullName()
+                        user.getFullName(),
+                        user.getEmail()
                 ))
                 .collect(Collectors.toList());
     }
+
+    // GET single user by ID
+    @GetMapping("/{id}")
+    public UserDTO getUserById(@PathVariable Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        return new UserDTO(
+                user.getUserId(),
+                user.getUserName(),
+                user.getCreateDate(),
+                user.getActive(),
+                user.getFullName(),
+                user.getEmail()
+        );
+    }
+
 
     // POST add a new user
     @PostMapping
@@ -54,8 +72,8 @@ public class UserController {
                 savedUser.getUserName(),
                 savedUser.getCreateDate(),
                 savedUser.getActive(),
-                user.getEmail(),
-                user.getFullName()
+                user.getFullName(),
+                user.getEmail()
         );
     }
 
@@ -71,6 +89,7 @@ public class UserController {
         if (userDetails.getPassword() != null && !userDetails.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(userDetails.getPassword()));
         }
+        user.setUpdateDate(LocalDateTime.now());
 
         User updatedUser = userRepository.save(user);
 
@@ -79,8 +98,8 @@ public class UserController {
                 updatedUser.getUserName(),
                 updatedUser.getCreateDate(),
                 updatedUser.getActive(),
-                user.getEmail(),
-                user.getFullName()
+                user.getFullName(),
+                user.getEmail()
         );
     }
 

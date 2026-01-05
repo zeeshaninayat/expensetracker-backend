@@ -1,6 +1,5 @@
 package com.expensetracker.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -31,6 +30,9 @@ public class User {
 
     @Column(name = "create_date")
     private LocalDateTime createDate;
+
+    @Column(name = "login_date")
+    private LocalDateTime loginDate;
 
     @Column(name = "active")
     private Boolean active;
@@ -99,6 +101,14 @@ public class User {
 
     public void setUpdateDate(LocalDateTime updateDate) {
         this.updateDate = updateDate;
+    }
+
+    public LocalDateTime getLoginDate() {
+        return loginDate;
+    }
+
+    public void setLoginDate(LocalDateTime loginDate) {
+        this.loginDate = loginDate;
     }
 }
 

@@ -3,6 +3,7 @@ package com.expensetracker.controller;
 import com.expensetracker.dto.AccountDTO;
 import com.expensetracker.entity.Account;
 import com.expensetracker.entity.User;
+import com.expensetracker.exception.ResourceNotFoundException;
 import com.expensetracker.repository.AccountRepository;
 import com.expensetracker.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +14,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
@@ -31,7 +31,7 @@ public class AccountController {
     @Transactional
     public AccountDTO createAccount(@PathVariable Long userId, @RequestBody Account account) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         // Set default currency if not provided
         if (account.getCurrency() == null || account.getCurrency().isEmpty()) {
@@ -64,7 +64,7 @@ public class AccountController {
     @GetMapping("/user/{userId}")
     public List<AccountDTO> getAllAccountsByUserId(@PathVariable Long userId) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         return accountRepository.findByUserUserId(userId)
                 .stream()
@@ -76,7 +76,7 @@ public class AccountController {
     @GetMapping("/user/{userId}/active")
     public List<AccountDTO> getActiveAccountsByUserId(@PathVariable Long userId) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         return accountRepository.findByUserUserIdAndIsActiveTrue(userId)
                 .stream()
@@ -88,7 +88,7 @@ public class AccountController {
     @GetMapping("/{accountId}")
     public AccountDTO getAccountById(@PathVariable Long accountId) {
         Account account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Account not found with id: " + accountId));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + accountId));
         return convertToDTO(account);
     }
 
@@ -97,7 +97,7 @@ public class AccountController {
     @Transactional
     public AccountDTO updateAccount(@PathVariable Long accountId, @RequestBody Account accountDetails) {
         Account account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Account not found with id: " + accountId));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + accountId));
 
         // Update fields
         if (accountDetails.getAccountName() != null) {
@@ -139,7 +139,7 @@ public class AccountController {
     @Transactional
     public AccountDTO deactivateAccount(@PathVariable Long accountId) {
         Account account = accountRepository.findById(accountId)
-                .orElseThrow(() -> new RuntimeException("Account not found with id: " + accountId));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + accountId));
 
         account.setIsActive(false);
         account.setIsDefault(false); // Can't be default if inactive

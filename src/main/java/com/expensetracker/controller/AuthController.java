@@ -8,9 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
-@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -67,6 +67,10 @@ public class AuthController {
                     "Password authentication failed"
             );
         }
+
+        // Update login date
+        user.setLoginDate(LocalDateTime.now());
+        userRepository.save(user);
 
         // Generate JWT token
         String token = jwtUtil.generateToken(user.getUserName(), user.getUserId());

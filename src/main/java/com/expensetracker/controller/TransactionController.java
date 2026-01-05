@@ -4,6 +4,7 @@ import com.expensetracker.dto.TransactionDTO;
 import com.expensetracker.entity.Account;
 import com.expensetracker.entity.Transaction;
 import com.expensetracker.entity.User;
+import com.expensetracker.exception.ResourceNotFoundException;
 import com.expensetracker.repository.AccountRepository;
 import com.expensetracker.repository.TransactionRepository;
 import com.expensetracker.repository.UserRepository;
@@ -19,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/transactions")
 public class TransactionController {
@@ -39,11 +39,15 @@ public class TransactionController {
     @Transactional
     public TransactionDTO addTransaction(@RequestBody Transaction transaction) {
         // Validate account exists and is active
+        if (transaction.getAccount() == null || transaction.getAccount().getAccountId() == null) {
+            throw new IllegalArgumentException("Account ID is required");
+        }
+        
         Account account = accountRepository.findById(transaction.getAccount().getAccountId())
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + transaction.getAccount().getAccountId()));
 
         if (!account.getIsActive()) {
-            throw new RuntimeException("Cannot add transaction to inactive account");
+            throw new IllegalArgumentException("Cannot add transaction to inactive account");
         }
 
         User user = account.getUser();
@@ -74,15 +78,15 @@ public class TransactionController {
         if (accountId != null) {
             // Get transactions for specific account
             accountRepository.findById(accountId)
-                    .orElseThrow(() -> new RuntimeException("Account not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + accountId));
             transactions = transactionRepository.findByAccountAccountId(accountId);
         } else if (userId != null) {
             // Get transactions for specific user
             userRepository.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
             transactions = transactionRepository.findByUserUserId(userId);
         } else {
-            throw new RuntimeException("Either userId or accountId must be provided");
+            throw new IllegalArgumentException("Either userId or accountId must be provided");
         }
 
         return transactions.stream()
@@ -95,7 +99,7 @@ public class TransactionController {
     @Transactional
     public String deleteTransaction(@PathVariable Long transactionId) {
         Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + transactionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found with id: " + transactionId));
 
         Account account = transaction.getAccount();
         BigDecimal amount = transaction.getAmount();
@@ -114,7 +118,7 @@ public class TransactionController {
     public TransactionDTO updateTransaction(@PathVariable Long transactionId, 
                                            @RequestBody Transaction transactionDetails) {
         Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + transactionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found with id: " + transactionId));
 
         Account oldAccount = transaction.getAccount();
         BigDecimal oldAmount = transaction.getAmount();
@@ -141,9 +145,9 @@ public class TransactionController {
         }
         if (transactionDetails.getAccount() != null && transactionDetails.getAccount().getAccountId() != null) {
             Account newAccount = accountRepository.findById(transactionDetails.getAccount().getAccountId())
-                    .orElseThrow(() -> new RuntimeException("Account not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Account not found with id: " + transactionDetails.getAccount().getAccountId()));
             if (!newAccount.getIsActive()) {
-                throw new RuntimeException("Cannot move transaction to inactive account");
+                throw new IllegalArgumentException("Cannot move transaction to inactive account");
             }
             transaction.setAccount(newAccount);
         }
@@ -164,7 +168,7 @@ public class TransactionController {
     public Map<String, Object> getTotalExpenses(@PathVariable Long userId) {
         // Verify user exists
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         // Get all active accounts for the user
         List<Account> accounts = accountRepository.findByUserUserIdAndIsActiveTrue(userId);
@@ -237,7 +241,7 @@ public class TransactionController {
         } else if ("expense".equalsIgnoreCase(type)) {
             balanceChange = isAdd ? amount.negate() : amount;
         } else {
-            throw new RuntimeException("Invalid transaction type: " + type);
+            throw new IllegalArgumentException("Invalid transaction type: " + type + ". Must be 'income' or 'expense'");
         }
 
         BigDecimal newBalance = account.getCurrentBalance().add(balanceChange);
